@@ -1816,6 +1816,8 @@ public class MoCTools {
         player.inventory.setInventorySlotContents(player.inventory.currentItem, null);
         entity.isDead = true;
         dropEquipment.run();
+        // Horse amulets have always vanished with a sound; pet amulets and fishnets now do too.
+        playCustomSound(entity, "vanish", entity.worldObj);
         return true;
     }
 

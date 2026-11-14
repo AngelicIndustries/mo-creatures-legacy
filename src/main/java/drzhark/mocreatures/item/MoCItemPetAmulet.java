@@ -88,6 +88,7 @@ public class MoCItemPetAmulet extends MoCItem
         World worldObj = entity.worldObj;
         IMoCTameable pet = (IMoCTameable)entity;
         MoCMessageHandler.INSTANCE.sendToAllAround(new MoCMessageAppear(entity.getEntityId()), new TargetPoint(worldObj.provider.dimensionId, entityPlayer.posX, entityPlayer.posY, entityPlayer.posZ, 64));
+        MoCTools.playCustomSound(entity, "appearmagic", worldObj);
         if ((MoCreatures.proxy.enableStrictOwnership && ownerless) || pet.getName().isEmpty())
         {
             MoCTools.tameWithName(entityPlayer, pet);
