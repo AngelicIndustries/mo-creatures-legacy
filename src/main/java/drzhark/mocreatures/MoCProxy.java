@@ -1,5 +1,7 @@
 package drzhark.mocreatures;
 
+import java.util.HashSet;
+import java.util.Set;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
@@ -239,6 +241,25 @@ public class MoCProxy implements IGuiHandler {
         return biomeParts;
     }
 
+    private static Set<Integer> parseTypes(String value)
+    {
+        Set<Integer> types = new HashSet<Integer>();
+        for (String part : value.split(","))
+        {
+            part = part.trim();
+            if (part.isEmpty()) continue;
+            try
+            {
+                types.add(Integer.parseInt(part));
+            }
+            catch (NumberFormatException e)
+            {
+                MoCLog.logger.warn("Ignoring the species \"" + part + "\" in nonaturaltypes, which is not a number");
+            }
+        }
+        return types;
+    }
+
     public void readMocConfigValues()
     {
         if (MoCreatures.mocEntityMap != null && !MoCreatures.mocEntityMap.isEmpty())
@@ -285,6 +306,14 @@ public class MoCProxy implements IGuiHandler {
                 else
                 {
                     entityData.setCanSpawn(Boolean.parseBoolean(entityConfigData.get("canspawn").value));
+                }
+                if (!entityConfigData.containsKey("nonaturaltypes"))
+                {
+                    entityConfigData.put("nonaturaltypes", new MoCProperty("nonaturaltypes", "", MoCProperty.Type.STRING, "Type numbers, comma separated, of this creature's species that never spawn naturally, though spawn eggs and breeding still make them. For big cats 4 is the cheetah, 5 the tiger, 6 the snow leopard and 7 the white tiger; for elephants 1 is African, 2 Asian, 3 and 4 mammoths; for snakes 7 is the rattlesnake and 8 the python."));
+                }
+                else
+                {
+                    entityData.setNoNaturalTypes(parseTypes(entityConfigData.get("nonaturaltypes").value));
                 }
             }
         }

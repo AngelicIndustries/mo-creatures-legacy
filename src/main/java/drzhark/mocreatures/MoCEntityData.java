@@ -1,5 +1,7 @@
 package drzhark.mocreatures;
 
+import java.util.Collections;
+import java.util.Set;
 import java.util.List;
 
 import net.minecraft.entity.EntityLiving;
@@ -13,6 +15,7 @@ public class MoCEntityData {
     private SpawnListEntry spawnListEntry;
     private String entityName;
     private boolean canSpawn = true;
+    private Set<Integer> noNaturalTypes = Collections.emptySet();
     private int entityId;
     private List<Type> biomeTypes;
     
@@ -174,5 +177,16 @@ public class MoCEntityData {
     public SpawnListEntry getSpawnListEntry()
     {
         return spawnListEntry;
+    }
+
+    /** Species (type numbers) that never spawn naturally, though eggs and breeding still make them. */
+    public Set<Integer> getNoNaturalTypes()
+    {
+        return noNaturalTypes;
+    }
+
+    public void setNoNaturalTypes(Set<Integer> types)
+    {
+        noNaturalTypes = types;
     }
 }

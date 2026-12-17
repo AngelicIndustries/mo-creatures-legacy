@@ -72,6 +72,7 @@ public abstract class MoCEntityAmbient extends EntityAnimal  implements IMoCEnti
     public IEntityLivingData onSpawnWithEgg(IEntityLivingData entityLivingData)
     {
         selectType();
+        if (MoCTools.isNaturalSpawnOfBarredType(this, getType())) setDead();
         return super.onSpawnWithEgg(entityLivingData);
     }
     

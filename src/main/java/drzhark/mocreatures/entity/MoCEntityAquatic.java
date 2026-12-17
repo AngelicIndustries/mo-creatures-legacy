@@ -71,6 +71,7 @@ public abstract class MoCEntityAquatic extends EntityWaterMob implements IMoCEnt
     public IEntityLivingData onSpawnWithEgg(IEntityLivingData entityLivingData)
     {
         selectType();
+        if (MoCTools.isNaturalSpawnOfBarredType(this, getType())) setDead();
         return super.onSpawnWithEgg(entityLivingData);
     }
 

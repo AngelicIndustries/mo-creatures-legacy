@@ -62,6 +62,7 @@ public abstract class MoCEntityMob extends EntityMob implements IMoCEntity//, IE
     public IEntityLivingData onSpawnWithEgg(IEntityLivingData entityLivingData)
     {
         selectType();
+        if (MoCTools.isNaturalSpawnOfBarredType(this, getType())) setDead();
         return super.onSpawnWithEgg(entityLivingData);
     }
 

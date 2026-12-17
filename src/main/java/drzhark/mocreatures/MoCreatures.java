@@ -806,7 +806,8 @@ public class MoCreatures {
 
         
         
-        if (!isJustAnotherSpawnerLoaded) //only use built-in entity spawn config data if the Just Another Spawner mod is NOT installed
+        // Read even with Just Another Spawner installed: it imports the biome spawn lists filled below, so the config
+        // still decides which creatures it gets and at what weights
         {
         	proxy.readMocConfigValues();  //perform initial update for entity data based on config file spawn list entries
         	
@@ -841,10 +842,7 @@ public class MoCreatures {
 	        	{
                 Class<? extends EntityLiving> entityClass = Class.forName(fullyQualifiedEntityClass).asSubclass(EntityLiving.class);
 	        		
-	        		mocEntityMap.replace
-	        		(
-	        				entityData.getEntityName(),
-			           		new MoCEntityData
+	        		MoCEntityData updated = new MoCEntityData
 			           		(
 			           			entityData.getEntityName(),
 			           			entityData.getMaxInChunk(),
@@ -852,8 +850,9 @@ public class MoCreatures {
 			           			new SpawnListEntry(entityClass, entityData.getFrequency(), entityData.getMinSpawn(), entityData.getMaxSpawn()),
 			           			entityData.getBiomeTypes(),
 			           			entityData.getCanSpawn()
-			           		)
-			        );
+			           		);
+	        		updated.setNoNaturalTypes(entityData.getNoNaturalTypes());
+	        		mocEntityMap.replace(entityData.getEntityName(), updated);
 	        	}
 	        	catch (ClassNotFoundException ex)
 	        	{

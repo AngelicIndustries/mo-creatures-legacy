@@ -67,6 +67,18 @@ import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.oredict.OreDictionary;
 
 public class MoCTools {
+
+    /**
+     * Whether a creature natural spawning or world generation has just put in the world is of a species its spawn list
+     * keeps from spawning naturally. Spawn eggs and /summon pick the species before the creature is in the world.
+     */
+    public static boolean isNaturalSpawnOfBarredType(EntityLiving entity, int type)
+    {
+        if (!entity.addedToChunk || entity.worldObj.isRemote) return false;
+        MoCEntityData data = MoCreatures.entityMap.get(entity.getClass());
+        return data != null && data.getNoNaturalTypes().contains(type);
+    }
+
     /**
      * Drops saddle
      */
