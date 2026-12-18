@@ -95,7 +95,8 @@ public class MoCTextures {
         if (dirURL.getProtocol().equals("jar")) {
           /* A JAR path */
           String jarPath = dirURL.getPath().substring(5, dirURL.getPath().indexOf("!")); //strip out only the JAR file
-          JarFile jar = new JarFile(URLDecoder.decode(jarPath, "UTF-8"));
+          // URLDecoder turns a "+" in the file name (as in dev builds) into a space; keep it
+          JarFile jar = new JarFile(URLDecoder.decode(jarPath.replace("+", "%2B"), "UTF-8"));
           Enumeration<JarEntry> entries = jar.entries(); //gives ALL entries in jar
           Set<String> result = new HashSet<String>(); //avoid duplicates in case it is a subdirectory
           while(entries.hasMoreElements()) {
