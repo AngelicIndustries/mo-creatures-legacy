@@ -174,10 +174,10 @@ public class MoCEntityWyvern extends MoCEntityTameableAnimal {
             {
                 setType(5);
             }
-            
-            getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(getType() >= 5 ? 80.0D : 40.0D);
-            setHealth(getMaxHealth());
         }
+
+        getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(getType() >= 5 ? 80.0D : 40.0D);
+        setHealth(getMaxHealth());
     }
 
     @Override

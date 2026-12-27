@@ -42,6 +42,7 @@ public abstract class MoCEntityAquatic extends EntityWaterMob implements IMoCEnt
     protected float moveSpeed;
     protected String texture;
     private boolean hasKilledPrey = false;
+    private int spawnEggType;
 
     public MoCEntityAquatic(World world)
     {
@@ -183,7 +184,14 @@ public abstract class MoCEntityAquatic extends EntityWaterMob implements IMoCEnt
     @Override
 	public void setType(int i)
     {
-        dataWatcher.updateObject(20, Integer.valueOf(i));
+        dataWatcher.updateObject(20, Integer.valueOf(spawnEggType > 0 ? spawnEggType : i));
+    }
+
+    @Override
+    public void setSpawnEggType(int type)
+    {
+        spawnEggType = type;
+        if (type > 0) setType(type);
     }
 
     /**

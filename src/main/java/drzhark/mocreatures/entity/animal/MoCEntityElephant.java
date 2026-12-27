@@ -1084,12 +1084,6 @@ public class MoCEntityElephant extends MoCEntityTameableAnimal {
     }
 
     @Override
-    public void setType(int i)
-    {
-        dataWatcher.updateObject(19, Integer.valueOf(i));
-    }
-    
-    @Override
     public void updateRiderPosition()
     {   
         double horizontalOffset = (1.0D);

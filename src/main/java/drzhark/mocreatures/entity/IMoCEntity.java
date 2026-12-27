@@ -76,6 +76,12 @@ public interface IMoCEntity {
 
     public void setType(int i);
 
+    /**
+     * Sets the type a spawn egg asked for and keeps setType from changing it while the egg spawns the creature, so
+     * selectType and checkSpawningBiome can't pick another one. 0 lets setType work again.
+     */
+    public void setSpawnEggType(int type);
+
     public void dismountEntity();
 
     public int rollRotationOffset();

@@ -105,6 +105,8 @@ public class MoCEntityBear extends MoCEntityTameableAnimal {
                 setType(2);
             }
         }
+
+        if (getType() == 5) {setMoCAge(100);} // giant panda
         
         getEntityAttribute(SharedMonsterAttributes.maxHealth).setBaseValue(calculateMaxHealth());
         setHealth(getMaxHealth());
@@ -535,7 +537,6 @@ public class MoCEntityBear extends MoCEntityTameableAnimal {
             if(MoCreatures.proxy.enableRareGiantPandaVariant && rand.nextInt(100) <= 10) //10 percent chance if enabled
             {
             	setType(5);// giant panda
-            	setMoCAge(100);
             }
             
             return true;

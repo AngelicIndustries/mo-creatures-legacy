@@ -53,6 +53,7 @@ public abstract class MoCEntityAnimal extends EntityAnimal implements IMoCEntity
     public float moveSpeed;
     protected String texture;
     private boolean hasKilledPrey = false;
+    private int spawnEggType;
 
 
     public MoCEntityAnimal(World world)
@@ -117,7 +118,14 @@ public abstract class MoCEntityAnimal extends EntityAnimal implements IMoCEntity
     @Override
 	public void setType(int i)
     {
-        dataWatcher.updateObject(19, Integer.valueOf(i));
+        dataWatcher.updateObject(19, Integer.valueOf(spawnEggType > 0 ? spawnEggType : i));
+    }
+
+    @Override
+    public void setSpawnEggType(int type)
+    {
+        spawnEggType = type;
+        if (type > 0) setType(type);
     }
 
     @Override

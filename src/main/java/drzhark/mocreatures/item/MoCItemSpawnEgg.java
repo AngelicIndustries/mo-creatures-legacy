@@ -7,6 +7,7 @@ import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import drzhark.mocreatures.MoCreatures;
+import drzhark.mocreatures.entity.IMoCEntity;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockLiquid;
 import net.minecraft.client.renderer.texture.IIconRegister;
@@ -20,6 +21,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemMonsterPlacer;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.Facing;
 import net.minecraft.util.IIcon;
 import net.minecraft.util.MathHelper;
@@ -28,6 +30,9 @@ import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 
 public class MoCItemSpawnEgg extends ItemMonsterPlacer {
+	/** NBT key of the creature type an egg spawns; eggs without it let the creature pick its type as before */
+	public static final String TYPE_TAG = "MoCType";
+
 	private IIcon theIcon;
 	
 	public MoCItemSpawnEgg()
@@ -53,6 +58,14 @@ public class MoCItemSpawnEgg extends ItemMonsterPlacer {
      */
     public static Entity spawnCreature(World world, int entityId, double x, double y, double z)
     {
+        return spawnCreature(world, entityId, 0, x, y, z);
+    }
+
+    /**
+     * Spawns the creature with the given type, or one of its own choosing for type 0.
+     */
+    public static Entity spawnCreature(World world, int entityId, int type, double x, double y, double z)
+    {
         if (!MoCreatures.entityEggs.containsKey(Integer.valueOf(entityId)))
         {
             return null;
@@ -71,7 +84,10 @@ public class MoCItemSpawnEgg extends ItemMonsterPlacer {
                     entity.setLocationAndAngles(x, y, z, MathHelper.wrapAngleTo180_float(world.rand.nextFloat() * 360.0F), 0.0F);
                     entityLiving.rotationYawHead = entityLiving.rotationYaw;
                     entityLiving.renderYawOffset = entityLiving.rotationYaw;
+                    boolean hasEggType = type > 0 && entity instanceof IMoCEntity;
+                    if (hasEggType) ((IMoCEntity) entity).setSpawnEggType(type);
                     entityLiving.onSpawnWithEgg((IEntityLivingData)null);
+                    if (hasEggType) ((IMoCEntity) entity).setSpawnEggType(0);
                     world.spawnEntityInWorld(entity);
                     entityLiving.playLivingSound();
                 }
@@ -119,7 +135,7 @@ public class MoCItemSpawnEgg extends ItemMonsterPlacer {
 
                     if (world.getBlock(i, j, k) instanceof BlockLiquid)
                     {
-                        Entity entity = spawnCreature(world, itemStack.getItemDamage(), i, j, k);
+                        Entity entity = spawnCreature(world, itemStack.getItemDamage(), getEggType(itemStack), i, j, k);
 
                         if (entity != null)
                         {
@@ -165,7 +181,7 @@ public class MoCItemSpawnEgg extends ItemMonsterPlacer {
                 yOffset = 0.5D;
             }
 
-            Entity entity = spawnCreature(world, itemStack.getItemDamage(), x + 0.5D, y + yOffset, z + 0.5D);
+            Entity entity = spawnCreature(world, itemStack.getItemDamage(), getEggType(itemStack), x + 0.5D, y + yOffset, z + 0.5D);
 
             if (entity != null)
             {
@@ -197,7 +213,36 @@ public class MoCItemSpawnEgg extends ItemMonsterPlacer {
         {
             EntityList.EntityEggInfo entityEggInfo = (EntityList.EntityEggInfo)iterator.next();
             list.add(new ItemStack(item, 1, entityEggInfo.spawnedID));
+
+            int[] types = MoCreatures.entityEggTypes.get(entityEggInfo.spawnedID);
+            if (types != null)
+            {
+                for (int type : types)
+                {
+                    list.add(getEggWithType(item, entityEggInfo.spawnedID, type));
+                }
+            }
         }
+    }
+
+    /**
+     * An egg that spawns the creature with the given type.
+     */
+    public static ItemStack getEggWithType(Item item, int entityId, int type)
+    {
+        ItemStack itemStack = new ItemStack(item, 1, entityId);
+        NBTTagCompound tag = new NBTTagCompound();
+        tag.setInteger(TYPE_TAG, type);
+        itemStack.setTagCompound(tag);
+        return itemStack;
+    }
+
+    /**
+     * @return the creature type this egg spawns, 0 if the creature picks it
+     */
+    public static int getEggType(ItemStack itemStack)
+    {
+        return itemStack.hasTagCompound() ? itemStack.getTagCompound().getInteger(TYPE_TAG) : 0;
     }
 
     @Override
@@ -223,7 +268,16 @@ public class MoCItemSpawnEgg extends ItemMonsterPlacer {
 
         if (entityNameSuffix != null)
         {
-            stringName = stringName + " " + StatCollector.translateToLocal("entity." + entityNameSuffix + ".name");
+            String typeKey = "entity." + entityNameSuffix + "." + getEggType(p_77653_1_) + ".name";
+
+            if (getEggType(p_77653_1_) > 0 && StatCollector.canTranslate(typeKey))
+            {
+                stringName = stringName + " " + StatCollector.translateToLocal(typeKey);
+            }
+            else
+            {
+                stringName = stringName + " " + StatCollector.translateToLocal("entity." + entityNameSuffix + ".name");
+            }
         }
 
         return stringName;
