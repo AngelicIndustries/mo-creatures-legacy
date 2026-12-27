@@ -3,6 +3,7 @@ package drzhark.mocreatures.item;
 import java.lang.reflect.Field;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.After;
 import org.junit.Before;
@@ -53,6 +54,8 @@ public class AmuletTest {
     public void setup() throws Exception
     {
         world = mock(World.class);
+        // A mock has no fields set; capture plays a sound pitched at random.
+        world.rand = new Random();
         WorldProvider provider = mock(WorldProvider.class);
         Field field = World.class.getField("provider");
         field.setAccessible(true);
